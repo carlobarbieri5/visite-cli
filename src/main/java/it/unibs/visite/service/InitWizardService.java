@@ -40,7 +40,7 @@ public class InitWizardService {
         if (t == null) throw new IllegalArgumentException("TipoVisita inesistente");
         if (config.getSnapshot().getVolontario(nickname) == null)
             throw new IllegalArgumentException("Volontario inesistente");
-        t.addVolontario(nickname);
+        t.addVolontario(nickname, config.getSnapshot());
         config.save();
     }
 

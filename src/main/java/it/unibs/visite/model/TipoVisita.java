@@ -1,6 +1,7 @@
 package it.unibs.visite.model;
 import java.io.Serializable;
 import java.util.*;
+import it.unibs.visite.core.Preconditions;
 
 public class TipoVisita implements Serializable {
     private final String id;
@@ -22,11 +23,27 @@ public class TipoVisita implements Serializable {
     public String getDescrizione() { return descrizione; }
     public Set<String> getVolontariNicknames() { return Collections.unmodifiableSet(volontariNicknames); }
 
-    public void addVolontario(String nickname) {
-        volontariNicknames.add(Objects.requireNonNull(nickname));
+    public void addVolontario(String nickname, DataStore ds) {
+        Preconditions.notBlank(nickname, "nickname volontario obbligatorio");
+        Preconditions.notNull(ds, "DataStore non puo essere null");
+        Preconditions.check(ds.volontarioEsiste(nickname), "Volontario specificato non esiste");
+
+        volontariNicknames.add(nickname);
+
+        assert volontariNicknames.size() > 0 : "Invariante violato: ogni TipoVisita deve avere almeno un volontario";
     }
+
+    public void removeVolontario(String nickname) {
+        Preconditions.notBlank(nickname, "nickname volontario obbligatorio");
+        volontariNicknames.remove(nickname);
+
+        assert volontariNicknames.size() > 0 : "Invariante violato: ogni TipoVisita deve avere almeno un volontario";
+    } 
+
     public void ensureInvariants() {
-        if (volontariNicknames.isEmpty())
-            throw new IllegalStateException("Ogni TipoVisita deve avere almeno un volontario");
+        Preconditions.notBlank(luogoId, "luogoId obbligatorio");
+        Preconditions.notBlank(titolo, "titolo obbligatorio");
+        Preconditions.notBlank(descrizione, "descrizione obbligatoria");
+        Preconditions.check(!volontariNicknames.isEmpty(), "invariante violato: ogni TipoVisita deve avere almeno un volontario");
     }
 }

@@ -1,15 +1,19 @@
 package it.unibs.visite;
 
 import it.unibs.visite.cli.InitWizardCLI;
+import it.unibs.visite.cli.MainCLI;
+import it.unibs.visite.cli.RegimeCLI;
 import it.unibs.visite.persistence.FilePersistence;
 import it.unibs.visite.security.AuthService;
 import it.unibs.visite.service.ConfigService;
+import it.unibs.visite.service.RegimeService;
 
 import java.nio.file.Path;
 import java.util.Scanner;
 
 public class Main {
     public static void main(String[] args) {
+        /*
         Scanner in = new Scanner(System.in);
         FilePersistence fp = new FilePersistence(Path.of(System.getProperty("user.home"), ".visite-cli"));
         fp.ensureDirs();
@@ -44,11 +48,16 @@ public class Main {
             System.out.println("\nIl sistema non è ancora inizializzato.");
             new InitWizardCLI(in, config).runWizard();
         } else {
-            System.out.println("\nSistema già inizializzato. (Fasi successive non incluse in questa demo).");
+            System.out.println("\nSistema già inizializzato.");
             System.out.println("Ambito: " + config.getSnapshot().getParametri().getAmbitoTerritoriale() +
                                " — Max per iscrizione: " + config.getSnapshot().getParametri().getMaxPersonePerIscrizione());
+            RegimeService regimeService = new RegimeService(config);
+            new RegimeCLI(in, regimeService).run();
         }
 
         System.out.println("\nBye.");
+        */
+
+        new MainCLI().run();
     }
 }

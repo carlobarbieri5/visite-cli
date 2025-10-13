@@ -1,5 +1,7 @@
 package it.unibs.visite.model;
+
 import java.io.Serializable;
+import java.time.*;
 import java.util.*;
 
 public class DataStore implements Serializable {
@@ -7,6 +9,9 @@ public class DataStore implements Serializable {
     private final Map<String, Luogo> luoghi = new LinkedHashMap<>();
     private final Map<String, TipoVisita> tipiVisita = new LinkedHashMap<>();
     private final Map<String, Volontario> volontari = new LinkedHashMap<>();
+
+    private final Map<YearMonth, Set<LocalDate>> preclusioni = new LinkedHashMap<>();
+    private final Map<String, Visita> visite = new LinkedHashMap<>(); 
 
     public ParametriSistema getParametri() { return parametri; }
     public Collection<Luogo> getLuoghi() { return luoghi.values(); }
@@ -22,5 +27,35 @@ public class DataStore implements Serializable {
     public void addVolontario(Volontario v) {
         if (volontari.containsKey(v.getNickname())) throw new IllegalArgumentException("Nickname già presente");
         volontari.put(v.getNickname(), v);
+    }
+
+    public void addPreclusione(YearMonth ym, LocalDate data) {
+        if(data == null) throw new IllegalArgumentException("data nulla");
+        preclusioni.computeIfAbsent(ym, e -> new LinkedHashSet<>()).add(data);
+    }
+
+    public Set<LocalDate> getPreclusioniFor(YearMonth ym) {
+        return Collections.unmodifiableSet(preclusioni.getOrDefault(ym, Collections.emptySet()));
+    }
+
+    public Map<YearMonth, Set<LocalDate>> getAllPreclusioni() {
+        return Collections.unmodifiableMap(preclusioni);
+    }
+
+    public void addVisita(Visita v) {
+        visite.put(v.getId(), v);
+    }
+
+    public Collection<Visita> getVisite() {
+        return Collections.unmodifiableCollection(visite.values());
+    }
+
+    public Visita getVisita(String id) {
+        return visite.get(id); 
+    }
+
+    public boolean volontarioEsiste(String nickname) {
+        if(nickname == null || nickname.isBlank()) return false;
+        return volontari.containsKey(nickname);
     }
 }
